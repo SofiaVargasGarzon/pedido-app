@@ -1,0 +1,12 @@
+dependencies:
+- name: postgresql
+  repository: https://charts.bitnami.com/bitnami
+  version: 15.5.2
+- name: backend
+  repository: file://./charts/backend
+  version: 0.1.0
+- name: frontend
+  repository: file://./charts/frontend
+  version: 0.1.0
+digest: sha256:a45b72591508b4503b9981a158d532a260f36fd27d2890a766fa4a9b513857e1
+generated: "2025-08-17T22:48:41.4503651-05:00"

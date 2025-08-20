@@ -1,0 +1,89 @@
+# ========================
+# Backend (FastAPI + Uvicorn)
+# ========================
+backend:
+  image:
+    repository: oscarvemo/pedido-backend
+    tag: "1.0.0"
+  replicaCount: 2
+  service:
+    type: ClusterIP
+    port: 8000
+  containerPort: 8000
+  healthcheckPath: /health
+  env:
+    - name: DB_HOST
+      value: "pedido-app-postgresql"   # service de PostgreSQL
+    - name: DB_PORT
+      value: "5432"
+    - name: DB_NAME
+      value: "pedidos_db"                 # ojo: coincide con tu código
+    - name: DB_USER
+      value: "pedido_user"
+    - name: DB_PASSWORD
+      value: "pedido_pass"
+
+
+# ========================
+# Frontend (Nginx + HTML)
+# ========================
+frontend:
+  image: 
+    repository: oscarvemo/pedido-frontend   # cambia al nombre real en DockerHub/GHCR
+    tag: "1.0.0"
+  replicaCount: 2
+  service:
+    type: ClusterIP
+    port: 8080
+  containerPort: 8080
+  healthcheckPath: /
+  resources:
+    requests:
+      memory: 128Mi
+      cpu: 100m
+    limits:
+      memory: 256Mi
+      cpu: 200m
+
+# ========================
+# Base de Datos (PostgreSQL)
+# ========================
+postgresql:
+  enabled: true
+  auth:
+    username: pedido_user
+    password: pedido_pass
+    database: pedidos_db
+  primary:
+    persistence:
+      enabled: true
+      size: 1Gi
+  image:
+    repository: bitnami/postgresql
+    tag: 15.3.0
+
+# ========================
+# Ingress
+# ========================
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: pedido.local
+      paths:
+        - path: /api
+          pathType: Prefix
+          backend:
+            service:
+              name: backend   # nombre del subchart backend
+              port:
+                number: 8000
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: frontend  # nombre del subchart frontend
+              port:
+                number: 8080
+  tls: []
+
